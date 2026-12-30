@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مبدعات الصف الثاني</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --gold: #c69c2b;
+      --gold-soft: #fdf7e6;
+      --accent: #0f766e;
+      --border: #e7e2d8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 16px 64px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title h1 { margin: 0 0 4px; font-size: 1.65rem; }
+    .title p { margin: 0; color: var(--muted); font-size: 0.98rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.gold { background: var(--gold-soft); border-color: #e6cf85; color: #7a5b08; }
+
+    .teacher-note {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-top: 20px;
+    }
+    .teacher-note .sig { margin-top: 10px; font-weight: 700; color: #7a5b08; }
+
+    .section-title { margin: 28px 0 14px; font-size: 1.2rem; font-weight: 700; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .student-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .student-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+    }
+    .student-card .name { font-weight: 700; font-size: 1.06rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 24px;
+      max-width: 600px;
+      width: 100%;
+      padding: 26px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .welcome-box {
+      border-top: 6px solid var(--gold);
+      background: #fffdf9;
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .welcome-box .sparkles { font-size: 2rem; margin-bottom: 8px; }
+    .welcome-box p { font-size: 1.15rem; margin: 0 0 14px; }
+    .welcome-box .sig { font-weight: 700; color: #7a5b08; font-size: 1.05rem; }
+
+    .cert {
+      border: 2px solid var(--gold);
+      background: var(--gold-soft);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .cert .school { font-size: 0.95rem; color: var(--muted); margin-bottom: 8px; }
+    .cert h2 { margin: 8px 0 4px; color: #7a5b08; font-size: 1.5rem; }
+    .cert .label { color: var(--muted); font-size: 0.95rem; }
+    .cert .student { font-size: 1.45rem; font-weight: 800; margin: 6px 0 12px; color: var(--ink); }
+    .cert .body { font-size: 1.08rem; margin: 0 0 14px; }
+    .cert .sig { font-weight: 700; color: #7a5b08; }
+
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+
+    @media print {
+      header, .teacher-note, .section-title, .grid, #welcomeModal, .modal-actions { display: none !important; }
+      #certModal { position: static; background: none; display: block; padding: 0; }
+      .modal { box-shadow: none; max-width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>مبدعات الصف الثاني</h1>
+        <p>الابتدائية الثامنة عشرة</p>
+      </div>
+      <div class="actions">
+        <button class="gold" onclick="openWelcome()">رسالة المعلمة</button>
+        <button onclick="toggleMute()" id="muteBtn">النغمة: مفعّلة</button>
+      </div>
+    </header>
+
+    <div class="teacher-note">
+      <div>“صغيراتي المبدعات.. طويتنّ صفحة الاختبارات بثقة وجمال. استمررن في القراءة والحلم، فكل حرف تتقنه أيديكنّ يفتح بابًا جديدًا للنجاح. إجازة هانئة ومبهجة.”</div>
+      <div class="sig">معلمتك : منال الحربي</div>
+    </div>
+
+    <h2 class="section-title">أسماء الطالبات (اضغطي على الاسم لعرض الشهادة)</h2>
+    <div class="grid" id="studentsGrid"></div>
+  </div>
+
+  <!-- رسالة الترحيب عند فتح الرابط -->
+  <div class="modal-backdrop open" id="welcomeModal" onclick="backdropClose(event, 'welcomeModal')">
+    <div class="modal">
+      <div class="welcome-box">
+        <div class="sparkles">✨</div>
+        <p>“صغيراتي المبدعات.. طويتنّ صفحة الاختبارات بثقة وجمال. استمررن في القراءة والحلم، فكل حرف تتقنه أيديكنّ يفتح بابًا جديدًا للنجاح. إجازة هانئة ومبهجة.”</p>
+        <div class="sig">معلمتك : منال الحربي</div>
+      </div>
+      <div class="modal-actions">
+        <button class="primary" onclick="closeModal('welcomeModal'); celebrate();">دخول إلى لوحة المبدعات 🎉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الشهادة -->
+  <div class="modal-backdrop" id="certModal" onclick="backdropClose(event, 'certModal')">
+    <div class="modal">
+      <div class="cert">
+        <div class="school">الابتدائية الثامنة عشرة</div>
+        <h2>شهادة شكر وتقدير</h2>
+        <div class="label">للطالبة</div>
+        <div class="student" id="certName"></div>
+        <p class="body">شكراً لاجتهادك وتميزك في الفصل الدراسي الأول في مادة ( لغتي )</p>
+        <div class="sig">معلمتك : منال الحربي</div>
+      </div>
+      <div class="modal-actions">
+        <button class="primary" onclick="celebrate()">احتفلي مرة أخرى 🎉</button>
+        <button onclick="window.print()">طباعة / حفظ PDF</button>
+        <button onclick="closeModal('certModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const students = [
+      'الماس وليد العتيبي',
+      'أماني صالح الوكر',
+      'امل حامد الجمالي',
+      'أمل صالح الوكر',
+      'انعام مصعب سيداحمد',
+      'ايمان احمد الرشيدي',
+      'ترف محمد المطيري',
+      'حنان ثامر بابريش',
+      'رقيه صالح النومان',
+      'ريما قالط المطيري',
+      'سعاد عبدالله المطيري',
+      'سندس عساف المطيري',
+      'غرام ابراهيم العسيري',
+      'غزل فهد البادي',
+      'فضة منصور العتيبي',
+      'لارين فلاح المطيري',
+      'لين بندر العتيبي',
+      'لينا صالح بالعبيد',
+      'مسك محمد المطيري',
+      'نوف خالد ملافخ',
+      'وتين ماجد المنيع',
+      'وريف طارق الضبيبان'
+    ];
+
+    let muted = false;
+
+    const grid = document.getElementById('studentsGrid');
+    students.forEach((name) => {
+      const card = document.createElement('div');
+      card.className = 'student-card';
+      card.innerHTML = `<div class="name">${name}</div>`;
+      card.onclick = () => openCert(name);
+      grid.appendChild(card);
+    });
+
+    function openWelcome() {
+      document.getElementById('welcomeModal').classList.add('open');
+    }
+
+    function openCert(name) {
+      document.getElementById('certName').textContent = name;
+      document.getElementById('certModal').classList.add('open');
+      celebrate();
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById('muteBtn').textContent = muted ? 'النغمة: مكتومة' : 'النغمة: مفعّلة';
+    }
+
+    function celebrate() {
+      playSound();
+      launchConfetti();
+    }
+
+    function playSound() {
+      if (muted) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      const times = [0, 0.11, 0.22, 0.34, 0.52, 0.65];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + times[i];
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#c69c2b', '#0f766e', '#f59e0b', '#ec4899', '#3b82f6'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 4 + Math.random() * 6,
+        vy: 2 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+        });
+        frames++;
+        if (frames < 115) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>
